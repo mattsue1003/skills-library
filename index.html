@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="跨 Claude、ChatGPT／Codex、Gemini、Antigravity 的精選 agent skills 清單，附自建 skills 資料庫教學與 SKILL.md 產生器。">
+<meta name="description" content="跨 Claude、ChatGPT／Codex、Gemini、Antigravity 的精選 agent skills 與外掛清單，附自建資料庫教學與 SKILL.md 產生器。">
 <title>Skills 圖書館</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -180,6 +180,29 @@ footer{padding-block:28px 48px;color:var(--muted);font-size:12.5px;border-top:1p
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 html{scroll-behavior:smooth}
 section[id],article[id]{scroll-margin-top:64px}
+
+/* plugins */
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:18px}
+.kind{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13.5px}
+.kind b{display:block;font-size:14.5px;margin-bottom:2px}
+.kind span{color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pcard h3{font-size:16.5px;font-weight:600;margin-top:5px}
+.pcard h3 a{color:var(--ink);text-decoration:none}
+.pcard h3 a:hover{color:var(--accent);text-decoration:underline}
+.pcard p{margin:0;font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.chip{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent);font-weight:500}
+.tag.k-con{background:var(--ok-soft);color:var(--ok)}
+.tag.k-plg{background:var(--accent-soft);color:var(--accent)}
+.tag.k-mcp{background:var(--warn-soft);color:var(--warn)}
+.tag.k-app{background:var(--stamp-soft);color:var(--stamp)}
+.howto{margin-top:10px;font-size:13.5px;background:var(--bg);border-radius:8px;padding:10px 12px}
+.howto code{background:var(--paper);padding:1px 5px;border-radius:4px;font-size:12px;word-break:break-all}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.frow .lbl{font-size:13px;color:var(--muted);margin-right:4px}
 </style>
 <style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
@@ -188,16 +211,17 @@ section[id],article[id]{scroll-margin-top:64px}
 
 <header class="top">
   <div class="wrap">
-    <div class="eyebrow">Agent Skills · 跨平台館藏目錄 · 2026 年 11 月整理</div>
+    <div class="eyebrow">Skills 與外掛 · 跨平台館藏目錄 · 2026 年 11 月整理</div>
     <h1>Skills 圖書館</h1>
     <p class="lede">一份給 Claude、ChatGPT／Codex、Gemini 與 Antigravity 使用者的 skills 精選清單。skill 是一個含有 <code class="mono">SKILL.md</code> 的資料夾，2025 年底成為開放標準後，同一份 skill 可以在多個 AI 平台使用。先在下方選你的平台，每張卡片的安裝方式會自動切換。</p>
-    <div class="stats"><span>館藏 <b id="statCount">0</b> 項</span><span>分類 <b id="statCats">0</b> 類</span><span>官方出品 <b id="statOff">0</b> 項</span><span>已收藏 <b id="statFav">0</b> 項</span></div>
+    <div class="stats"><span>Skills <b id="statCount">0</b> 項</span><span>外掛與連接器 <b id="statPlug">0</b> 項</span><span>分類 <b id="statCats">0</b> 類</span><span>官方出品 <b id="statOff">0</b> 項</span><span>已收藏 <b id="statFav">0</b> 項</span></div>
   </div>
 </header>
 
 <nav class="sec" aria-label="頁面章節">
   <div class="wrap">
-    <a href="#library">館藏清單</a>
+    <a href="#library">Skills 清單</a>
+    <a href="#plugins">外掛大全</a>
     <a href="#install">各平台安裝</a>
     <a href="#build">自建 skills 資料庫教學</a>
     <a href="#generator">SKILL.md 產生器</a>
@@ -209,7 +233,7 @@ section[id],article[id]{scroll-margin-top:64px}
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <h2>館藏清單</h2>
+        <h2>Skills 清單</h2>
         <p>收錄條件：官方出品，或在多份 2026 年評測、安裝排行與 GitHub 星數中反覆名列前茅。卡片上的灰字是推薦理由。☆ 可收藏，只存在你自己的瀏覽器。</p>
       </div>
     </div>
@@ -254,6 +278,43 @@ section[id],article[id]{scroll-margin-top:64px}
       <a class="dir" href="https://support.google.com/gemini/answer/18560919" target="_blank" rel="noopener"><b>Gem 轉換為 skills 說明</b><span>Google 官方：各帳號類型的時程與匯入方式</span></a>
       <a class="dir" href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noopener"><b>Agentic Awesome Skills</b><span>3000+ 項社群合集，量大，挑選前先讀內容</span></a>
       <a class="dir" href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt" target="_blank" rel="noopener"><b>ChatGPT Skills 說明</b><span>OpenAI 官方：上傳、分享、審查機制</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="plugins" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><div>
+      <h2>外掛大全</h2>
+      <p>skill 教 AI「怎麼做」，外掛和連接器則讓 AI「連得到」你的工具與資料。這一區收錄 Claude、ChatGPT、Codex、Gemini 與 Antigravity 上值得裝的連接器、外掛包、MCP 伺服器與內建應用。</p>
+    </div></div>
+    <div class="kinds">
+      <div class="kind"><b>連接器（Connector）</b><span>讓 AI 登入你的 Gmail、雲端硬碟、Notion 等服務，讀資料並代你操作。背後多半是 MCP。</span></div>
+      <div class="kind"><b>外掛（Plugin）</b><span>一次安裝的組合包，裡面可以有 skills、連接器、指令、子代理與 hooks。</span></div>
+      <div class="kind"><b>MCP 伺服器</b><span>開放標準的工具接口，自己加到 Claude Code、Codex、Antigravity 等支援 MCP 的代理。</span></div>
+      <div class="kind"><b>內建應用</b><span>平台本身提供、開關即用的整合，例如 Gemini 的 Connected Apps。</span></div>
+    </div>
+    <div class="picker">
+      <div class="frow"><span class="lbl">平台</span><div class="pills" id="pPlat"></div></div>
+      <div class="frow"><span class="lbl">類型</span><div class="pills" id="pKind"></div></div>
+      <div class="frow"><span class="lbl">用途</span><div class="pills" id="pCat"></div></div>
+      <div class="howto" id="pHow"></div>
+    </div>
+    <div class="filters">
+      <input class="search" id="pq" type="search" placeholder="搜尋外掛，例如：Gmail、Notion、瀏覽器、資料庫" aria-label="搜尋外掛">
+    </div>
+    <div class="pgrid" id="pgrid"></div>
+    <p class="notice" style="margin-top:18px"><b>安裝前先想權限。</b>連接器是用你的帳號權限在讀寫資料：先從唯讀開始，只授權需要的範圍。AI 讀到的郵件、文件或網頁可能藏有惡意指令（提示注入），所以寄信、刪除、付款這類動作要保留人工確認。ChatGPT 個人方案若開著「Improve the model for everyone」，連接的資料可能被用於訓練（Google 應用除外）。Gemini 的 Connected Apps 需要開啟 Keep Activity 才能用。各平台目錄每週都在新增，卡片上沒亮的平台只代表我沒查證到，不代表一定沒有。</p>
+    <h3 style="font-size:18px;margin-top:28px">官方外掛目錄</h3>
+    <div class="dirs">
+      <a class="dir" href="https://claude.ai/customize" target="_blank" rel="noopener"><b>Claude Customize</b><span>連接器、skills、外掛都從這頁安裝</span></a>
+      <a class="dir" href="https://github.com/anthropics/claude-plugins-official" target="_blank" rel="noopener"><b>claude-plugins-official</b><span>Claude Code 官方外掛市集，43 個官方＋合作夥伴外掛</span></a>
+      <a class="dir" href="https://github.com/anthropics/knowledge-work-plugins" target="_blank" rel="noopener"><b>Knowledge Work Plugins</b><span>Anthropic 給上班族的職務外掛：行銷、業務、財務、法務等</span></a>
+      <a class="dir" href="https://chatgpt.com/plugins" target="_blank" rel="noopener"><b>ChatGPT Plugin Directory</b><span>ChatGPT 與 Codex 共用的外掛目錄</span></a>
+      <a class="dir" href="https://github.com/openai/plugins" target="_blank" rel="noopener"><b>openai/plugins</b><span>OpenAI 官方外掛原始碼，46 組</span></a>
+      <a class="dir" href="https://antigravity.google/blog/plugin-marketplace-in-antigravity/" target="_blank" rel="noopener"><b>Antigravity Plugin Marketplace</b><span>2026-10-29 上線，Google 與合作夥伴外掛</span></a>
+      <a class="dir" href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener"><b>MCP 參考伺服器</b><span>官方範例與伺服器清單，星數 9.2 萬</span></a>
+      <a class="dir" href="https://github.com/tolkonepiu/best-of-mcp-servers" target="_blank" rel="noopener"><b>Best of MCP Servers</b><span>480 個 MCP 伺服器排行，每週更新</span></a>
     </div>
   </div>
 </section>
@@ -401,6 +462,7 @@ section[id],article[id]{scroll-margin-top:64px}
     "last_tested": "2026-11-02"
   }
 ]</pre><button class="copy" type="button">複製</button></div>
+          <p>這份資料庫也可以收外掛與連接器：加一個 <code class="mono">"kind"</code> 欄位，值用 skill、plugin、connector 或 mcp，再加 <code class="mono">"permissions"</code> 記下你授權了哪些範圍，日後清查權限時很有用。</p>
           <p>欄位設計的原則：<b>platforms</b> 記你實際測過的平台，不是作者宣稱的；<b>needs_scripts</b> 標出需要本機終端機或連網腳本的 skill，這類在 Claude 網頁版、ChatGPT、Gemini App 上通常跑不動；<b>source_commit</b> 讓你知道副本對應原作的哪個版本。</p>
         </article>
 
@@ -757,7 +819,110 @@ ${v.gOut || "（請補上範例）"}
 gIds.forEach(id=>document.getElementById(id).addEventListener("input", gen));
 document.getElementById("genForm").addEventListener("submit", e=>e.preventDefault());
 
-renderAll(); gen();
+
+// ===== 外掛大全 =====
+const PP = [
+  {id:"c", label:"Claude", how:"到 <code>claude.ai/customize</code>（網頁或桌面 App 的 Customize 頁），連接器、skills、外掛都在這裡新增。Chat、Cowork 都能用。"},
+  {id:"cc", label:"Claude Code", how:"輸入 <code>/plugin</code> 開啟外掛瀏覽器；或 <code>/plugin install 名稱@claude-plugins-official</code>。加入其他市集：<code>/plugin marketplace add 擁有者/儲存庫</code>。單獨加 MCP：<code>claude mcp add 名稱 -- 指令</code>。"},
+  {id:"g", label:"ChatGPT", how:"側欄 Plugins 分頁或 <code>chatgpt.com/plugins</code> → 選外掛 → 安裝 → 依提示 Connect 登入帳號。2026-07-09 起 App Directory 改名為 Plugin Directory。標示 Desktop only 的要用桌面 App。"},
+  {id:"x", label:"Codex", how:"與 ChatGPT 共用同一個外掛目錄。Codex CLI 輸入 <code>/plugins</code>；桌面 App 開 Plugins 分頁。Codex 的 IDE 擴充套件不支援外掛。"},
+  {id:"m", label:"Gemini App", how:"<code>gemini.google.com</code> → 設定與說明 → Connected Apps（舊稱 Extensions）開啟需要的應用，對話中輸入 <code>@</code> 指定應用。必須開啟 Keep Activity；可用項目依地區、語言、帳號類型而不同。自訂 MCP 目前只限有 Gemini Spark 的使用者。"},
+  {id:"a", label:"Antigravity", how:"App 內 Customizations → Marketplace 分頁；或 CLI：<code>agy plugin install 外掛名稱</code>。外掛可包含 skills、MCP、rules、hooks 與自訂代理。"}
+];
+const KIND = {con:"連接器", plg:"外掛", mcp:"MCP 伺服器", app:"內建應用"};
+const PLUGS = [
+  // 辦公與文件
+  {k:"con", cat:"辦公文件", name:"Google Drive／文件／試算表／簡報", url:"https://claude.ai/customize", p:"c g m a", desc:"搜尋、讀取、編輯雲端硬碟裡的檔案。", why:"四個平台都有，最該先接的一個。ChatGPT 的 Docs／Sheets／Slides 操作都併在 Google Drive 這個應用裡。"},
+  {k:"con", cat:"辦公文件", name:"Gmail", url:"https://claude.ai/customize", p:"c g m", desc:"讀信、找信、起草與回覆。", why:"多篇教學建議的前三個連接器之一。ChatGPT 可設定「收到新信就觸發排程任務」。"},
+  {k:"con", cat:"辦公文件", name:"Google 日曆", url:"https://claude.ai/customize", p:"c g m a", desc:"查行程、排會議、找空檔。", why:"搭配 Gmail 使用最有感，例如請 AI 依信件內容排會議。"},
+  {k:"con", cat:"辦公文件", name:"Microsoft 365（Outlook、SharePoint、Teams、OneNote）", url:"https://chatgpt.com/plugins", p:"c g", desc:"讀寫 Outlook 郵件與行事曆、SharePoint 檔案、Teams 訊息。", why:"公司用微軟系統的必裝。ChatGPT 上需要 Microsoft Entra 管理員同意。"},
+  {k:"con", cat:"辦公文件", name:"Notion", url:"https://chatgpt.com/plugins", p:"c g a", desc:"搜尋與讀寫 Notion 頁面和資料庫。", why:"多份 MCP 排行都列入前 12，ChatGPT 支援直接用 ChatGPT 帳號登入。"},
+  {k:"con", cat:"辦公文件", name:"Slack", url:"https://claude.ai/customize", p:"c g", desc:"搜尋訊息、摘要頻道、草擬回覆。", why:"Claude 內建連接器之一。ChatGPT 要把 @ChatGPT 加進要監看的頻道。"},
+  {k:"con", cat:"辦公文件", name:"Dropbox／Box", url:"https://chatgpt.com/plugins", p:"g m a", desc:"瀏覽與搜尋雲端檔案，加進對話。", why:"ChatGPT 兩者都有；Gemini 與 Antigravity 查證到的是 Dropbox。"},
+  {k:"plg", cat:"辦公文件", name:"Knowledge Work Plugins", url:"https://github.com/anthropics/knowledge-work-plugins", p:"c cc", desc:"Anthropic 官方職務外掛：行銷、業務、財務、法務、人資、客服、資料、設計、產品、營運、小型企業、生產力。", why:"實測評比：Marketing 值得留、Productivity 沒有任務系統的人可試、Sales 若沒有 CRM 流程可略過。安裝：<code>/plugin install marketing@knowledge-work-plugins</code>。"},
+  // 專案管理
+  {k:"con", cat:"專案協作", name:"Linear", url:"https://claude.ai/customize", p:"c cc a", desc:"建立與更新議題、專案、留言。", why:"Claude Code 官方市集與 Antigravity 市集都有。"},
+  {k:"con", cat:"專案協作", name:"Atlassian（Jira、Confluence）", url:"https://claude.ai/customize", p:"c a", desc:"查詢與建立 Jira 議題、讀寫 Confluence 文件。", why:"企業團隊常用，Antigravity 市集首批合作夥伴。"},
+  {k:"con", cat:"專案協作", name:"Asana", url:"https://github.com/anthropics/claude-plugins-official", p:"c cc", desc:"管理任務與專案進度。", why:"Claude Code 官方市集的合作夥伴外掛。"},
+  {k:"con", cat:"專案協作", name:"Trello／monday.com", url:"https://antigravity.google/blog/plugin-marketplace-in-antigravity/", p:"a", desc:"看板與專案管理。", why:"Antigravity 市集首批合作夥伴。"},
+  {k:"con", cat:"專案協作", name:"Zapier", url:"https://antigravity.google/blog/plugin-marketplace-in-antigravity/", p:"a", desc:"透過 Zapier 串接數千個應用的自動化流程。", why:"一個外掛接很多服務；Antigravity 市集已上架。"},
+  {k:"plg", cat:"專案協作", name:"Composio", url:"https://composio.dev", p:"g cc", desc:"單一連接器接上 Gmail、Outlook、Slack、Notion 等上千個應用。", why:"省去逐一設定的功夫，但等於把所有授權交給第三方。推薦來源是 Composio 自家文章，請自行評估。"},
+  // 設計創作
+  {k:"con", cat:"設計創作", name:"Canva", url:"https://chatgpt.com/plugins", p:"c g a", desc:"依對話內容產生與編輯 Canva 設計。", why:"非設計師做簡報、社群圖最快的路。"},
+  {k:"con", cat:"設計創作", name:"Figma", url:"https://chatgpt.com/plugins", p:"c cc g x a", desc:"讀取設計稿、把設計轉成程式碼。", why:"查證到支援平台最多的設計工具，五個平台都有。"},
+  {k:"plg", cat:"設計創作", name:"Adobe", url:"https://github.com/openai/plugins", p:"g x", desc:"在對話中使用 Adobe 的創作功能。", why:"OpenAI 官方外掛庫收錄。"},
+  {k:"plg", cat:"設計創作", name:"Remotion／HyperFrames", url:"https://github.com/openai/plugins", p:"g x", desc:"用程式碼產生影片與動態圖。", why:"OpenAI 官方外掛庫收錄，對應 Skills 清單裡的同名 skill。"},
+  {k:"plg", cat:"設計創作", name:"frontend-design", url:"https://github.com/anthropics/claude-plugins-official", p:"cc", desc:"讓 Claude Code 做出有設計感的前端介面。", why:"官方外掛，多份「只需要這幾個外掛」清單都有它。"},
+  // 開發
+  {k:"con", cat:"開發", name:"GitHub", url:"https://github.com/github/github-mcp-server", p:"c cc g x m", desc:"讀取儲存庫、議題、PR 與 CI 狀態。", why:"官方 MCP 星數 3.5 萬。ChatGPT 可設定「有 PR 活動就觸發任務」。"},
+  {k:"mcp", cat:"開發", name:"Playwright", url:"https://github.com/microsoft/playwright-mcp", p:"cc x a", desc:"讓 AI 操作瀏覽器：開網頁、點擊、填表、截圖。", why:"微軟官方，星數 4 萬。2026 年社群使用量排行第一的 MCP 伺服器。"},
+  {k:"mcp", cat:"開發", name:"Context7", url:"https://github.com/upstash/context7", p:"cc x a", desc:"提供函式庫當前版本的官方文件與範例。", why:"多份排行的第一名：「先裝這個」，能減少 AI 寫出不存在的 API。"},
+  {k:"mcp", cat:"開發", name:"Chrome DevTools", url:"https://github.com/ChromeDevTools/chrome-devtools-mcp", p:"cc x a", desc:"讓 AI 用 Chrome 開發者工具除錯：主控台、網路、效能。", why:"Google Chrome 團隊官方，星數 6 萬；Antigravity 市集內建。"},
+  {k:"plg", cat:"開發", name:"語言伺服器（typescript-lsp、pyright-lsp 等 12 種）", url:"https://github.com/anthropics/claude-plugins-official", p:"cc", desc:"給 Claude Code 像 IDE 一樣的跳轉定義、型別資訊與即時診斷。", why:"Reddit 與影片評測公認影響最大的官方外掛，依你用的語言裝一個。"},
+  {k:"plg", cat:"開發", name:"feature-dev／code-review／commit-commands", url:"https://github.com/anthropics/claude-plugins-official", p:"cc", desc:"官方開發流程三件組：功能開發引導、程式碼審查、提交指令。", why:"「2026 只需要這 11 個外掛」清單的前三名。"},
+  {k:"plg", cat:"開發", name:"security-guidance", url:"https://github.com/anthropics/claude-plugins-official", p:"cc", desc:"Claude 改程式時即時提醒不安全的寫法。", why:"官方外掛，安裝：<code>/plugin install security-guidance@claude-plugins-official</code>。"},
+  {k:"plg", cat:"開發", name:"Superpowers", url:"https://github.com/obra/superpowers", p:"cc x a", desc:"整套開發流程 skills 的外掛版。", why:"Claude Code、OpenAI 外掛庫、Antigravity 市集三邊都收錄。"},
+  {k:"plg", cat:"開發", name:"claude-mem", url:"https://github.com/thedotmack/claude-mem", p:"cc", desc:"自動記錄每次工作階段，下次開工時把相關脈絡帶回來。", why:"星數 12 萬的記憶外掛。會把工作內容存到本機，介意隱私者先看清楚設定。"},
+  {k:"mcp", cat:"開發", name:"Serena", url:"https://github.com/oraios/serena", p:"cc x a", desc:"語意層級的程式碼搜尋與編輯，像給代理一個 IDE。", why:"星數 3.2 萬，Claude Code 官方市集收錄；大型專案特別有用。"},
+  {k:"plg", cat:"開發", name:"CodeRabbit", url:"https://github.com/openai/plugins", p:"x a", desc:"AI 程式碼審查。", why:"OpenAI 外掛庫與 Antigravity 市集都有。"},
+  // 資料與雲端
+  {k:"con", cat:"資料與雲端", name:"Supabase", url:"https://chatgpt.com/plugins", p:"cc g x a", desc:"管理 Postgres 資料庫、驗證與儲存。", why:"四個平台都有官方整合，ChatGPT 支援用 ChatGPT 帳號登入。"},
+  {k:"con", cat:"資料與雲端", name:"Vercel", url:"https://chatgpt.com/plugins", p:"cc g x a", desc:"部署網站、查看建置與記錄。", why:"四個平台都有官方整合。"},
+  {k:"con", cat:"資料與雲端", name:"Sentry", url:"https://github.com/openai/plugins", p:"cc x a", desc:"把正式環境的錯誤與追蹤資料帶進對話。", why:"上線後追錯必備，三個代理平台都有。"},
+  {k:"con", cat:"資料與雲端", name:"Firebase", url:"https://github.com/anthropics/claude-plugins-official", p:"cc a", desc:"管理 Firebase 專案、資料庫與部署。", why:"Google 官方，Antigravity 內建，Claude Code 官方市集也有。"},
+  {k:"con", cat:"資料與雲端", name:"Stripe", url:"https://docs.stripe.com/skills", p:"cc x a", desc:"查詢客戶、付款、訂閱與發票資料。", why:"三個代理平台都有官方外掛。涉及金流，建議用受限金鑰。"},
+  {k:"con", cat:"資料與雲端", name:"Airtable／HubSpot", url:"https://chatgpt.com/plugins", p:"g", desc:"讀寫 Airtable 資料表；查詢 HubSpot CRM 客戶與交易。", why:"ChatGPT 首批「用 ChatGPT 帳號登入」的合作夥伴。"},
+  {k:"plg", cat:"資料與雲端", name:"Google Cloud／Gemini API／Android／Flutter", url:"https://antigravity.google/docs/build-with-google", p:"a", desc:"Google 第一方開發外掛。", why:"Antigravity 市集內建，做 Google 生態開發必裝。"},
+  {k:"mcp", cat:"資料與雲端", name:"Firecrawl", url:"https://www.firecrawl.dev", p:"cc x a", desc:"搜尋、抓取、爬取網頁並轉成乾淨的 Markdown。", why:"多份 MCP 排行的前二；需 API 金鑰，有免費額度。"},
+  {k:"mcp", cat:"資料與雲端", name:"官方參考伺服器（Filesystem、Sequential Thinking 等）", url:"https://github.com/modelcontextprotocol/servers", p:"cc x a", desc:"MCP 官方範例：限定範圍的本機檔案存取、分步思考草稿區等。", why:"星數 9.2 萬，學 MCP 與本機自動化的起點。"},
+  // 行銷研究
+  {k:"con", cat:"行銷研究", name:"Ahrefs", url:"https://ahrefs.com", p:"c g", desc:"反向連結、關鍵字、排名追蹤資料。", why:"SEO 類評測中反向連結資料最好；需 Lite 方案（每月 129 美元）以上。"},
+  {k:"con", cat:"行銷研究", name:"Semrush", url:"https://antigravity.google/blog/plugin-marketplace-in-antigravity/", p:"c g a", desc:"關鍵字、網域、站台健檢資料。", why:"已是 Semrush 用戶才划算；Antigravity 市集已上架。"},
+  {k:"plg", cat:"行銷研究", name:"Zotero／生命科學研究", url:"https://github.com/openai/plugins", p:"g x", desc:"管理文獻書目；查詢生醫資料庫。", why:"OpenAI 官方外掛庫收錄，研究者適用。"},
+  {k:"con", cat:"行銷研究", name:"Wix／WordPress", url:"https://antigravity.google/blog/plugin-marketplace-in-antigravity/", p:"m a", desc:"管理網站內容與發布。", why:"Antigravity 市集兩者都有；Gemini 查證到的是 Wix。"},
+  // 生活
+  {k:"app", cat:"生活", name:"Google 地圖／航班／飯店", url:"https://gemini.google.com", p:"m", desc:"查路線、比機票、找住宿。", why:"Gemini 獨有的強項，規劃旅行時用 @ 直接呼叫。"},
+  {k:"app", cat:"生活", name:"YouTube／YouTube Music／Spotify", url:"https://gemini.google.com", p:"m", desc:"找影片、摘要內容、播放音樂。", why:"Gemini 內建，開關即用。"},
+  {k:"app", cat:"生活", name:"電話／訊息／WhatsApp", url:"https://gemini.google.com", p:"m", desc:"在 Android 上請 Gemini 撥電話、傳訊息。", why:"手機助理情境；Google Messages 不在支援範圍。"},
+  {k:"app", cat:"生活", name:"Google Keep／Tasks／相簿／Home", url:"https://gemini.google.com", p:"m", desc:"記事、待辦、找照片、控制智慧家電。", why:"Gemini 內建的個人生活整合。"},
+  {k:"plg", cat:"生活", name:"Apple Messages", url:"https://chatgpt.com/plugins", p:"g x", desc:"從桌面 App 讀取與傳送 iMessage。", why:"僅限 ChatGPT 桌面 App、Apple 晶片 Mac。"},
+  {k:"con", cat:"生活", name:"Zillow／OpenTable／Instacart", url:"https://gemini.google.com", p:"g m", desc:"找房、訂位、買菜。", why:"以美國市場為主，台灣使用者用處有限。Gemini 三者都有；ChatGPT 查證到 Zillow。"}
+];
+const pstate = {plat:"all", kind:"all", cat:"all", q:""};
+const pcount = {};
+PLUGS.forEach(x=>{ pcount[x.k]=(pcount[x.k]||0)+1; x.no=({con:"CON",plg:"PLG",mcp:"MCP",app:"APP"})[x.k]+"-"+String(pcount[x.k]).padStart(2,"0"); x.ps=x.p.split(" "); });
+function pillRow(id, items, cur, attr){
+  document.getElementById(id).innerHTML = items.map(([v,l])=>`<button type="button" class="pill" data-${attr}="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}</button>`).join("");
+}
+function renderPlugs(){
+  pillRow("pPlat", [["all","全部"], ...PP.map(x=>[x.id,x.label])], pstate.plat, "pp");
+  pillRow("pKind", [["all","全部"], ...Object.entries(KIND)], pstate.kind, "pk");
+  pillRow("pCat", [["all","全部"], ...[...new Set(PLUGS.map(x=>x.cat))].map(c=>[c,c])], pstate.cat, "pc");
+  const cur = PP.find(x=>x.id===pstate.plat);
+  document.getElementById("pHow").innerHTML = cur ? `<b>${esc(cur.label)} 怎麼裝：</b>${cur.how}` : "選一個平台，這裡會顯示該平台的安裝位置與指令。";
+  const q = pstate.q.trim().toLowerCase();
+  const list = PLUGS.filter(x=>(pstate.plat==="all"||x.ps.includes(pstate.plat)) && (pstate.kind==="all"||x.k===pstate.kind) && (pstate.cat==="all"||x.cat===pstate.cat) && (!q || (x.name+x.desc+x.why+x.cat).toLowerCase().includes(q)));
+  const g = document.getElementById("pgrid");
+  g.innerHTML = list.length ? list.map(x=>`<article class="pcard">
+    <div><span class="callno">${x.no}</span><h3><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a></h3></div>
+    <p>${esc(x.desc)}</p>
+    <p class="why">${x.why}</p>
+    <div class="tags"><span class="tag k-${x.k}">${KIND[x.k]}</span><span class="tag">${esc(x.cat)}</span></div>
+    <div class="chips">${PP.map(pl=>`<span class="chip${x.ps.includes(pl.id)?" on":""}">${esc(pl.label)}</span>`).join("")}</div>
+  </article>`).join("") : `<div class="empty">沒有符合的外掛。試試切換平台或類型。</div>`;
+  document.getElementById("statPlug").textContent = PLUGS.length;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-pp],[data-pk],[data-pc]");
+  if(!b) return;
+  if(b.dataset.pp!==undefined) pstate.plat=b.dataset.pp;
+  if(b.dataset.pk!==undefined) pstate.kind=b.dataset.pk;
+  if(b.dataset.pc!==undefined) pstate.cat=b.dataset.pc;
+  renderPlugs();
+});
+document.getElementById("pq").addEventListener("input", e=>{ pstate.q=e.target.value; const pos=e.target.selectionStart; renderPlugs(); });
+
+renderAll(); gen(); renderPlugs();
 </script>
 
 </body>
