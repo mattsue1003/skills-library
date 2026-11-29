@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="跨 Claude、ChatGPT／Codex、Gemini、Antigravity 的精選 agent skills 清單，附自建 skills 資料庫教學與 SKILL.md 產生器。">
+<title>Skills 圖書館</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 圖書館索引卡概念 — 每個 skill 是一張有「索書號」的借閱卡，頂部是平台選擇器，下方三區：館藏、安裝指南、自建資料庫教學 */
+:root{
+  --bg:#EEF2F5; --paper:#FFFFFF; --ink:#13202C; --muted:#5A6878; --line:#D3DCE4;
+  --accent:#1C5CC4; --accent-soft:#E2EBFA; --stamp:#C2410C; --stamp-soft:#FBE9DF;
+  --ok:#1F7A4D; --ok-soft:#E1F3E9; --warn:#9A6700; --warn-soft:#FBF1D6;
+  --code-bg:#13202C; --code-fg:#E6EDF3;
+  --f-display:"Bricolage Grotesque","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D141B; --paper:#151F29; --ink:#E4EBF2; --muted:#93A3B4; --line:#2A3A4A;
+  --accent:#7AA7F2; --accent-soft:#1B2C47; --stamp:#F0875A; --stamp-soft:#3A2218;
+  --ok:#5CC98F; --ok-soft:#163327; --warn:#E3B34A; --warn-soft:#352A12;
+  --code-bg:#080D12; --code-fg:#DCE5EE; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D141B; --paper:#151F29; --ink:#E4EBF2; --muted:#93A3B4; --line:#2A3A4A;
+  --accent:#7AA7F2; --accent-soft:#1B2C47; --stamp:#F0875A; --stamp-soft:#3A2218;
+  --ok:#5CC98F; --ok-soft:#163327; --warn:#E3B34A; --warn-soft:#352A12;
+  --code-bg:#080D12; --code-fg:#DCE5EE; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+code,pre,.mono{font-family:var(--f-mono)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header.top{padding-block:40px 28px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--stamp)}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800;margin-top:8px}
+.lede{max-width:66ch;color:var(--muted);margin:12px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:13px;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+nav.sec{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.sec .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+nav.sec a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:6px;font-size:14px;font-weight:500}
+nav.sec a:hover{color:var(--ink);background:var(--paper)}
+
+section{padding-block:36px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:18px}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+.sec-head p{margin:4px 0 0;color:var(--muted);max-width:70ch}
+
+/* platform picker */
+.picker{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.picker-label{font-size:13px;color:var(--muted);margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+.pill:hover{border-color:var(--accent)}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.plat-note{margin-top:10px;font-size:13px;color:var(--muted)}
+.plat-note code{background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;font-size:12px}
+
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 18px}
+.search{flex:1 1 240px;min-width:0;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cat{font:inherit;font-size:13px;border:0;background:var(--paper);color:var(--muted);padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.cat[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
+.chk{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.dim{opacity:.55}
+.card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.callno{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--stamp);border:1px solid var(--stamp);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.card h3{font-size:18px;font-weight:600;margin-top:6px}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a:hover{color:var(--accent);text-decoration:underline}
+.repo{font-family:var(--f-mono);font-size:12px;color:var(--muted);word-break:break-all}
+.desc{margin:0;font-size:14px}
+.why{margin:0;font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:4px;background:var(--bg);color:var(--muted)}
+.tag.off{background:var(--accent-soft);color:var(--accent)}
+.tag.chat{background:var(--ok-soft);color:var(--ok)}
+.tag.agent{background:var(--warn-soft);color:var(--warn)}
+.fav{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;color:var(--line);padding:2px}
+.fav[aria-pressed="true"]{color:var(--stamp)}
+.cmd{margin-top:auto;position:relative}
+.cmd pre{margin:0;background:var(--code-bg);color:var(--code-fg);font-size:12px;padding:10px 12px;padding-right:58px;border-radius:7px;overflow-x:auto;white-space:pre}
+.copy{position:absolute;top:6px;right:6px;font:inherit;font-size:11.5px;border:1px solid #3A4B5C;background:#1E2D3B;color:#DCE5EE;border-radius:5px;padding:2px 8px;cursor:pointer}
+.copy:hover{background:#2A3D50}
+.steps-mini{margin:0;padding-left:18px;font-size:13px;color:var(--ink)}
+.warnline{font-size:12.5px;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:6px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+
+/* directories */
+.dirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:20px}
+.dir{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.dir:hover{border-color:var(--accent)}
+.dir b{display:block;font-size:14px}
+.dir span{font-size:12.5px;color:var(--muted)}
+
+/* install table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td code{font-size:12px;background:var(--bg);padding:1px 5px;border-radius:4px;word-break:break-all}
+.lvl{font-size:11.5px;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.lvl.full{background:var(--ok-soft);color:var(--ok)}
+.lvl.part{background:var(--warn-soft);color:var(--warn)}
+.callout{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.callout h3{font-size:16px;margin-bottom:6px}
+.callout p{margin:0 0 10px}
+
+/* tutorial */
+.tut{display:grid;grid-template-columns:220px 1fr;gap:28px}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);align-self:start;font-size:13.5px}
+.toc ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.toc a{color:var(--muted);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.lesson{min-width:0;display:grid;gap:34px}
+.lesson article{min-width:0}
+.lesson h3{font-size:21px;margin-bottom:10px}
+.lesson p,.lesson li{max-width:70ch}
+.lesson .codebox{position:relative;margin:12px 0}
+.lesson pre{margin:0;background:var(--code-bg);color:var(--code-fg);font-size:12.5px;line-height:1.6;padding:14px 16px;padding-right:64px;border-radius:8px;overflow-x:auto}
+.tree{font-family:var(--f-mono);font-size:12.5px}
+.rule-list{display:grid;gap:8px;padding:0;list-style:none}
+.rule-list li{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.rule-list b{color:var(--accent)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare div{border-radius:8px;padding:12px 14px;font-size:13.5px}
+.compare .bad{background:var(--stamp-soft)}
+.compare .good{background:var(--ok-soft)}
+.compare small{display:block;font-weight:700;margin-bottom:4px}
+
+/* generator */
+.gen{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.gen label{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+.gen input,.gen textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.gen textarea{resize:vertical;min-height:84px}
+.gen .field{margin-bottom:12px}
+.gen .hint{font-size:12px;color:var(--muted);margin-top:3px}
+.lint{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:12.5px}
+.lint li::before{content:"● ";}
+.lint .pass{color:var(--ok)} .lint .fail{color:var(--stamp)}
+.gen-out{min-width:0;display:flex;flex-direction:column}
+.gen-out .codebox{flex:1;margin:0}
+.gen-out pre{height:100%;min-height:300px;white-space:pre-wrap;word-break:break-word}
+footer{padding-block:28px 48px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+
+@media (max-width:760px){
+  .tut{grid-template-columns:1fr}
+  .toc{position:static}
+  .gen,.compare{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+section[id],article[id]{scroll-margin-top:64px}
+</style>
+<style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Agent Skills · 跨平台館藏目錄 · 2026 年 11 月整理</div>
+    <h1>Skills 圖書館</h1>
+    <p class="lede">一份給 Claude、ChatGPT／Codex、Gemini 與 Antigravity 使用者的 skills 精選清單。skill 是一個含有 <code class="mono">SKILL.md</code> 的資料夾，2025 年底成為開放標準後，同一份 skill 可以在多個 AI 平台使用。先在下方選你的平台，每張卡片的安裝方式會自動切換。</p>
+    <div class="stats"><span>館藏 <b id="statCount">0</b> 項</span><span>分類 <b id="statCats">0</b> 類</span><span>官方出品 <b id="statOff">0</b> 項</span><span>已收藏 <b id="statFav">0</b> 項</span></div>
+  </div>
+</header>
+
+<nav class="sec" aria-label="頁面章節">
+  <div class="wrap">
+    <a href="#library">館藏清單</a>
+    <a href="#install">各平台安裝</a>
+    <a href="#build">自建 skills 資料庫教學</a>
+    <a href="#generator">SKILL.md 產生器</a>
+  </div>
+</nav>
+
+<main>
+<section id="library">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>館藏清單</h2>
+        <p>收錄條件：官方出品，或在多份 2026 年評測與熱門目錄中反覆被推薦。卡片上的灰字是推薦理由。☆ 可收藏，只存在你自己的瀏覽器。</p>
+      </div>
+    </div>
+
+    <div class="picker">
+      <div class="picker-label">你用哪個平台？</div>
+      <div class="pills" id="platPills"></div>
+      <div class="plat-note" id="platNote"></div>
+    </div>
+
+    <div class="filters">
+      <input class="search" id="q" type="search" placeholder="搜尋名稱、用途，例如：簡報、除錯、SEO" aria-label="搜尋 skills">
+      <label class="chk"><input type="checkbox" id="onlyFav"> 只看收藏</label>
+      <label class="chk"><input type="checkbox" id="onlyOk"> 隱藏此平台不適用的</label>
+    </div>
+    <div class="cats" id="cats" role="group" aria-label="分類"></div>
+    <div style="height:14px"></div>
+    <div class="grid" id="grid"></div>
+
+    <h3 style="font-size:18px;margin-top:36px">找更多 skills 的目錄網站</h3>
+    <div class="dirs">
+      <a class="dir" href="https://skills.sh" target="_blank" rel="noopener"><b>skills.sh</b><span>Vercel 的 skills 排行與 npx skills 指令來源</span></a>
+      <a class="dir" href="https://top-agent-skills.com" target="_blank" rel="noopener"><b>Top Agent Skills</b><span>依實用度排名，20 個分類，每週更新</span></a>
+      <a class="dir" href="https://www.antigravityskills.org/awesome-antigravity-skills" target="_blank" rel="noopener"><b>Antigravity Skills</b><span>Antigravity 專用評測，標示哪些不連網、可安心先試</span></a>
+      <a class="dir" href="https://geminiskill.org" target="_blank" rel="noopener"><b>GeminiSkill</b><span>Gemini CLI 與 Antigravity 相容清單</span></a>
+      <a class="dir" href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noopener"><b>Agentic Awesome Skills</b><span>3000+ 項社群合集，量大，挑選前先讀內容</span></a>
+      <a class="dir" href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt" target="_blank" rel="noopener"><b>ChatGPT Skills 說明</b><span>OpenAI 官方：上傳、分享、審查機制</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="install" style="background:var(--paper);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><div>
+      <h2>各平台怎麼安裝</h2>
+      <p>大原則只有一條：把 skill 資料夾放到該平台會讀的位置，或用平台的上傳介面。AI 會先看每個 skill 的 <code class="mono">description</code>，判斷跟你的任務有關才讀全文。</p>
+    </div></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>平台</th><th>支援程度</th><th>放哪裡／怎麼裝</th><th>怎麼叫出來</th></tr></thead>
+        <tbody>
+          <tr><td><b>Claude Code</b></td><td><span class="lvl full">完整</span></td><td>個人：<code>~/.claude/skills/&lt;名稱&gt;/</code><br>專案：<code>.claude/skills/&lt;名稱&gt;/</code><br>外掛市集：<code>/plugin marketplace add anthropics/skills</code></td><td>自動觸發，或輸入 <code>/名稱</code></td></tr>
+          <tr><td><b>Claude（網頁／桌面 App）</b></td><td><span class="lvl full">完整</span></td><td>把 skill 資料夾壓成 ZIP → 設定 → 功能（Capabilities）→ Skills → 上傳。需開啟程式碼執行</td><td>自動觸發，或直接說「用 xx skill」</td></tr>
+          <tr><td><b>ChatGPT</b></td><td><span class="lvl full">完整</span></td><td>側欄 Plugins → Skills 分頁 → 建立／新增 → 從電腦上傳。上傳後會先掃描，可能標示「需審查」或被封鎖</td><td>自動觸發，或點名使用</td></tr>
+          <tr><td><b>Codex（CLI／App）</b></td><td><span class="lvl full">完整</span></td><td>專案：<code>.agents/skills/</code><br>個人：<code>~/.agents/skills/</code>，支援符號連結</td><td>自動觸發，或 <code>$名稱</code> 點名</td></tr>
+          <tr><td><b>Antigravity（App／IDE／CLI）</b></td><td><span class="lvl full">完整</span></td><td>專案：<code>.agents/skills/</code>（舊版 <code>.agent/skills/</code> 仍可）<br>全域：<code>~/.gemini/config/skills/</code><br>外掛：<code>agy plugin install https://github.com/擁有者/儲存庫</code></td><td>自動觸發，或輸入 <code>/名稱</code></td></tr>
+          <tr><td><b>Gemini CLI</b></td><td><span class="lvl full">完整</span></td><td>全域：<code>~/.gemini/skills/</code>。專案層級官方已建議改放 <code>.agents/skills/</code>，與 Antigravity 共用</td><td>自動觸發</td></tr>
+          <tr><td><b>Gemini App（gemini.google.com）</b></td><td><span class="lvl part">變通</span></td><td>網頁版不讀 SKILL.md。把 SKILL.md 正文貼進一個 Gem 的「指示」，參考檔上傳成 Gem 的知識檔。腳本類 skill 無法執行</td><td>開啟那個 Gem 對話</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <h3>一行指令裝到任何代理：npx skills</h3>
+      <p>Vercel 的開源工具，會自動把 skill 放到對應平台的資料夾。<code>-a</code> 指定平台：<code class="mono">claude-code</code>、<code class="mono">codex</code>、<code class="mono">antigravity</code>、<code class="mono">gemini-cli</code>。需要先安裝 Node.js。</p>
+      <div class="cmd"><pre>npx skills add anthropics/skills --skill pdf -a claude-code</pre><button class="copy" type="button">複製</button></div>
+    </div>
+    <div class="callout">
+      <h3>安裝前的安全檢查</h3>
+      <p>skill 可以附帶腳本，裝了就等於允許 AI 執行它。社群 skill 請先打開資料夾看過：有沒有 <code class="mono">scripts/</code>、腳本會不會連外網、會不會讀取金鑰或刪檔。優先選官方或有明確授權（MIT、Apache-2.0）的來源，ChatGPT 的自動掃描不能取代你自己看一眼。</p>
+    </div>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <div class="sec-head"><div>
+      <h2>教學：設計屬於自己的 skills 資料庫</h2>
+      <p>分兩層。先學會寫好一個 skill，再把自己寫的、別人寫的整理成一個可搜尋、可同步到所有 AI 平台的個人資料庫。</p>
+    </div></div>
+    <div class="tut">
+      <aside class="toc" aria-label="教學目錄">
+        <ol>
+          <li><a href="#t1">一個 skill 長什麼樣子</a></li>
+          <li><a href="#t2">description 決定會不會被用到</a></li>
+          <li><a href="#t3">正文的寫法</a></li>
+          <li><a href="#t4">測試與修改</a></li>
+          <li><a href="#t5">資料庫的資料夾結構</a></li>
+          <li><a href="#t6">目錄檔 catalog.json</a></li>
+          <li><a href="#t7">一份資料夾，同步到所有平台</a></li>
+          <li><a href="#t8">分享與維護</a></li>
+        </ol>
+      </aside>
+      <div class="lesson">
+        <article id="t1">
+          <h3>1. 一個 skill 長什麼樣子</h3>
+          <p>skill 就是一個資料夾。唯一必要的是 <code class="mono">SKILL.md</code>，其他都是選配。資料夾名稱用小寫英文加連字號，跟 <code class="mono">name</code> 一致。</p>
+          <div class="codebox"><pre class="tree">meeting-minutes/          ← 資料夾名稱 = skill 名稱
+├── SKILL.md              ← 必要：說明＋步驟
+├── references/           ← 選配：長篇參考資料，需要時才讀
+│   └── company-terms.md
+├── assets/               ← 選配：範本、Logo、字型
+│   └── template.docx
+└── scripts/              ← 選配：可執行的腳本
+    └── format_table.py</pre><button class="copy" type="button">複製</button></div>
+          <p>AI 讀取有三個層次，這也是 skill 不會塞爆對話的原因：平時只看到每個 skill 的名稱與描述（約 100 字）；判斷相關時才讀 SKILL.md 正文；正文提到某個參考檔時才去打開它。</p>
+        </article>
+
+        <article id="t2">
+          <h3>2. description 決定會不會被用到</h3>
+          <p>AI 只靠 description 決定要不要啟用你的 skill，所以它要同時寫「做什麼」和「什麼時候用」，並放進使用者實際會說的字眼。上限 1024 字元。</p>
+          <div class="compare">
+            <div class="bad"><small>太模糊，幾乎不會觸發</small>幫忙處理會議相關的事。</div>
+            <div class="good"><small>具體，含觸發詞</small>把會議逐字稿或筆記整理成公司格式的會議紀錄（決議、待辦、負責人、期限）。使用者提到會議紀錄、開會筆記、minutes、整理逐字稿時使用。</div>
+          </div>
+        </article>
+
+        <article id="t3">
+          <h3>3. 正文的寫法</h3>
+          <ul class="rule-list">
+            <li><b>寫步驟，不寫願景。</b>「1. 先列出所有決議 2. 每個待辦要有負責人與日期」比「請專業地整理」有用得多。</li>
+            <li><b>說明原因。</b>「日期用 YYYY-MM-DD，因為要匯入行事曆」能讓 AI 在例外情況做對判斷。</li>
+            <li><b>給一個輸出範例。</b>一小段理想的成品勝過十條規則。</li>
+            <li><b>正文控制在 500 行內。</b>長資料拆到 <code class="mono">references/</code>，並在正文寫明「需要公司術語時讀 references/company-terms.md」。</li>
+            <li><b>會重複做的固定動作寫成腳本。</b>格式轉換、計算、檔案處理交給 <code class="mono">scripts/</code>，結果穩定又省 token。只在對話型平台用的話，可以不放腳本。</li>
+            <li><b>不放密碼與金鑰。</b>skill 常被分享，需要金鑰就寫「從環境變數讀取」。</li>
+          </ul>
+        </article>
+
+        <article id="t4">
+          <h3>4. 測試與修改</h3>
+          <ol>
+            <li>準備 3 句真實的請求，其中 1 句是不該觸發的（例如「幫我寫會議邀請信」不該啟用會議紀錄 skill）。</li>
+            <li>開新對話逐句測試：有沒有觸發、有沒有照步驟、成品是否符合範例。</li>
+            <li>沒觸發 → 改 description；觸發了但做錯 → 改正文步驟；每次只改一處。</li>
+            <li>Claude 使用者可以直接裝官方的 <code class="mono">skill-creator</code>，它會幫你起草、跑測試並比較改版前後的差異。</li>
+          </ol>
+        </article>
+
+        <article id="t5">
+          <h3>5. 資料庫的資料夾結構</h3>
+          <p>把所有 skills 放進一個 Git 儲存庫（GitHub 私人或公開都行），自己寫的和收集來的分開放，方便追蹤來源與更新。</p>
+          <div class="codebox"><pre class="tree">my-skills/
+├── README.md             ← 給人看的索引（可由 catalog.json 產生）
+├── catalog.json          ← 給程式看的目錄：分類、平台、評分
+├── skills/               ← 自己寫的
+│   ├── meeting-minutes/
+│   └── weekly-report/
+├── vendor/               ← 從外部收集、已審查過的副本
+│   ├── pdf/              （來源：anthropics/skills）
+│   └── systematic-debugging/
+└── sync.sh               ← 同步到各平台的腳本</pre><button class="copy" type="button">複製</button></div>
+          <p>為什麼收集來的要放副本而不是每次重裝？因為原作者可能改版，放副本能確保你審查過的版本就是你在用的版本。想更新時再比對差異。</p>
+        </article>
+
+        <article id="t6">
+          <h3>6. 目錄檔 catalog.json</h3>
+          <p>這是資料庫的核心。每個 skill 一筆紀錄，記下你自己的評分與最後測試日期，之後要找、要比較、要淘汰都靠它。這份網頁的館藏清單就是用同樣的欄位做的。</p>
+          <div class="codebox"><pre>[
+  {
+    "name": "meeting-minutes",
+    "path": "skills/meeting-minutes",
+    "category": "寫作與辦公",
+    "description": "把會議逐字稿整理成公司格式的會議紀錄",
+    "source": "自製",
+    "license": "私人",
+    "platforms": ["claude", "chatgpt", "codex", "antigravity"],
+    "needs_scripts": false,
+    "my_rating": 5,
+    "last_tested": "2026-11-20",
+    "notes": "ChatGPT 上表格格式偶爾跑掉"
+  },
+  {
+    "name": "pdf",
+    "path": "vendor/pdf",
+    "category": "文件處理",
+    "source": "https://github.com/anthropics/skills",
+    "source_commit": "填入當時的 commit 編號",
+    "license": "見原儲存庫",
+    "platforms": ["claude", "codex", "antigravity"],
+    "needs_scripts": true,
+    "my_rating": 4,
+    "last_tested": "2026-11-02"
+  }
+]</pre><button class="copy" type="button">複製</button></div>
+          <p>欄位設計的原則：<b>platforms</b> 記你實際測過的平台，不是作者宣稱的；<b>needs_scripts</b> 標出無法在 Gemini App 這類純對話平台使用的 skill；<b>source_commit</b> 讓你知道副本對應原作的哪個版本。</p>
+        </article>
+
+        <article id="t7">
+          <h3>7. 一份資料夾，同步到所有平台</h3>
+          <p>不要在每個平台各放一份。用符號連結（symlink）讓所有代理指向同一個資料夾，改一次全部生效。以下腳本適用 macOS 與 Linux：</p>
+          <div class="codebox"><pre>#!/bin/bash
+# sync.sh：把 my-skills 裡的每個 skill 連結到各平台的全域資料夾
+REPO="$HOME/my-skills"
+TARGETS=(
+  "$HOME/.claude/skills"          # Claude Code
+  "$HOME/.agents/skills"          # Codex
+  "$HOME/.gemini/config/skills"   # Antigravity
+  "$HOME/.gemini/skills"          # Gemini CLI
+)
+for t in "${TARGETS[@]}"; do
+  mkdir -p "$t"
+  for s in "$REPO"/skills/*/ "$REPO"/vendor/*/; do
+    [ -f "$s/SKILL.md" ] || continue
+    ln -sfn "${s%/}" "$t/$(basename "$s")"
+  done
+  echo "已同步到 $t"
+done</pre><button class="copy" type="button">複製</button></div>
+          <p>Claude 網頁版與 ChatGPT 沒有本機資料夾，要手動上傳。把要上傳的 skill 壓縮：在 <code class="mono">my-skills/skills</code> 裡執行 <code class="mono">zip -r meeting-minutes.zip meeting-minutes</code>，再到平台的 Skills 頁面上傳。Gemini App 則複製 SKILL.md 正文到 Gem 指示。</p>
+        </article>
+
+        <article id="t8">
+          <h3>8. 分享與維護</h3>
+          <ul class="rule-list">
+            <li><b>分享給同事：</b>儲存庫推上 GitHub 後，別人就能用 <code class="mono">npx skills add 你的帳號/my-skills --skill meeting-minutes</code> 安裝。Antigravity 使用者可用 <code class="mono">agy plugin install</code> 加上儲存庫網址。</li>
+            <li><b>每月一次健檢：</b>依 catalog.json 的 last_tested 找出超過 60 天沒測的 skill，重測或淘汰。</li>
+            <li><b>控制數量：</b>每個平台啟用的 skill 太多，描述互相重疊時 AI 容易選錯。同類型只留一個評分最高的。</li>
+            <li><b>記錄失敗案例：</b>在 notes 寫下哪句請求做錯，下次修改 description 或步驟時就有依據。</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="generator" style="background:var(--paper);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><div>
+      <h2>SKILL.md 產生器</h2>
+      <p>填入欄位，右邊即時產生可用的 SKILL.md，並檢查常見錯誤。複製後存成 <code class="mono">你的名稱/SKILL.md</code> 就完成第一個 skill。</p>
+    </div></div>
+    <div class="gen" style="background:var(--bg)">
+      <form id="genForm" autocomplete="off">
+        <div class="field"><label for="gName">名稱（name）</label><input id="gName" value="meeting-minutes"><div class="hint">小寫英文、數字、連字號，64 字元內</div></div>
+        <div class="field"><label for="gWhat">它做什麼</label><input id="gWhat" value="把會議逐字稿或筆記整理成公司格式的會議紀錄（決議、待辦、負責人、期限）"></div>
+        <div class="field"><label for="gWhen">什麼時候用（觸發詞）</label><input id="gWhen" value="使用者提到會議紀錄、開會筆記、minutes、整理逐字稿時使用"></div>
+        <div class="field"><label for="gSteps">步驟（一行一步）</label><textarea id="gSteps">通讀全文，標出所有決議與待辦
+每個待辦補上負責人與期限，缺少時標示「待確認」
+依「輸出格式」排版，日期一律用 YYYY-MM-DD
+最後列出需要與會者確認的問題</textarea></div>
+        <div class="field"><label for="gOut">輸出格式或範例</label><textarea id="gOut">## 會議紀錄 2026-11-20
+**決議**
+- 下季預算維持不變
+**待辦**
+| 事項 | 負責人 | 期限 |
+|---|---|---|
+| 更新報價單 | 王小明 | 2026-11-27 |</textarea></div>
+        <ul class="lint" id="lint" aria-live="polite"></ul>
+      </form>
+      <div class="gen-out">
+        <div class="codebox"><pre id="genOut"></pre><button class="copy" type="button" data-target="genOut">複製</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">資料整理自 Anthropic、OpenAI、Google Antigravity 官方文件與 2026 年多份 skills 評測（Firecrawl、Composio、Top Agent Skills、Antigravity Skills 等），整理日期 2026-11-29。各儲存庫內容會更新，安裝前以原始頁面為準。</div>
+</footer>
+
+<script>
+const PLATS = [
+  {id:"claude-code", label:"Claude Code", kind:"agent", flag:"claude-code", note:"指令會裝到 <code>~/.claude/skills/</code>。也可在 Claude Code 內用 <code>/plugin</code> 安裝外掛。"},
+  {id:"claude-web", label:"Claude 網頁／App", kind:"chat", note:"下載 skill 資料夾 → 壓成 ZIP → 設定 → 功能 → Skills → 上傳。標示「需終端機」的 skill 依賴本機工具，網頁版多半無法完整運作。"},
+  {id:"chatgpt", label:"ChatGPT", kind:"chat", note:"下載 skill 資料夾 → 側欄 Plugins → Skills → 新增 → 從電腦上傳。上傳後會經過安全掃描。"},
+  {id:"codex", label:"Codex", kind:"agent", flag:"codex", note:"指令會裝到 <code>~/.agents/skills/</code>，Codex 會自動偵測。"},
+  {id:"antigravity", label:"Antigravity", kind:"agent", flag:"antigravity", note:"指令會裝到 Antigravity 的 skills 資料夾。有提供外掛的儲存庫也能用 <code>agy plugin install</code>。"},
+  {id:"gemini-cli", label:"Gemini CLI", kind:"agent", flag:"gemini-cli", note:"指令會裝到 <code>~/.gemini/skills/</code>。"},
+  {id:"gemini-app", label:"Gemini App", kind:"gem", note:"Gemini 網頁版不讀 SKILL.md。做法：打開 skill 的 SKILL.md → 複製正文 → 新增 Gem → 貼到「指示」。只適用純文字指示型 skill。"}
+];
+
+// env: chat = 純指示或可在雲端沙盒執行；agent = 需要本機終端機、網路或特定 CLI
+const SKILLS = [
+  {cat:"文件處理", name:"docx／xlsx／pptx／pdf", repo:"anthropics/skills", skill:"docx", off:true, env:"chat",
+   desc:"建立與編輯 Word、Excel、PowerPoint、PDF：保留格式、加公式、合併 PDF、填表單。", why:"Claude 內建文件功能就是這四個；幾乎所有評測都列為必裝，跨平台通用。", multi:"pdf docx pptx xlsx"},
+  {cat:"技能創作", name:"skill-creator", repo:"anthropics/skills", skill:"skill-creator", off:true, env:"chat",
+   desc:"對話式協助你寫新的 skill，並跑測試、比較修改前後的觸發準確度。", why:"自己做 skill 時最省力的起點，官方維護。"},
+  {cat:"設計與前端", name:"frontend-design", repo:"anthropics/skills", skill:"frontend-design", off:true, env:"chat",
+   desc:"讓 AI 做出有設計感、不像模板的網頁與介面，指定字體、色彩與版面方向。", why:"評測裡最常被拿來跟 Impeccable、Taste 比較的前端 skill。"},
+  {cat:"設計與前端", name:"canvas-design／algorithmic-art", repo:"anthropics/skills", skill:"canvas-design", off:true, env:"chat",
+   desc:"產生海報、視覺圖（PNG／PDF）與 p5.js 生成藝術。", why:"非工程師也用得到的官方創作類 skill。"},
+  {cat:"寫作與辦公", name:"doc-coauthoring", repo:"anthropics/skills", skill:"doc-coauthoring", off:true, env:"chat",
+   desc:"引導你一步步共同撰寫提案、規格書、決策文件：先收集脈絡，再分段起草與修訂。", why:"把「寫長文件」變成有結構的流程，適合非技術使用者。"},
+  {cat:"寫作與辦公", name:"brand-guidelines／internal-comms", repo:"anthropics/skills", skill:"internal-comms", off:true, env:"chat",
+   desc:"套用品牌規範產出內容；撰寫內部公告、週報、FAQ 等公司內部溝通文件。", why:"改成自己公司的品牌色與語氣，就是很好的自製範本。"},
+  {cat:"開發流程", name:"mcp-builder", repo:"anthropics/skills", skill:"mcp-builder", off:true, env:"agent",
+   desc:"指導 AI 建立高品質的 MCP 伺服器，把外部 API 接進 AI。", why:"想讓 AI 連上自家系統時的官方教材。"},
+  {cat:"測試與除錯", name:"webapp-testing", repo:"anthropics/skills", skill:"webapp-testing", off:true, env:"agent",
+   desc:"用 Playwright 開啟本機網頁、截圖、看主控台錯誤並測試互動。", why:"讓 AI 自己驗證寫好的網頁，而不是叫你手動點。"},
+  {cat:"開發流程", name:"Superpowers", repo:"obra/superpowers", off:false, env:"agent", agy:"https://github.com/obra/superpowers",
+   desc:"整套開發流程：腦力激盪 → 寫計畫 → 測試驅動開發 → 系統化除錯 → 程式碼審查。", why:"社群評價最高的流程類合集，Claude Code、Codex、Antigravity 都有安裝方式。"},
+  {cat:"開發流程", name:"Addy Osmani agent-skills", repo:"addyosmani/agent-skills", off:false, env:"agent", agy:"https://github.com/addyosmani/agent-skills.git",
+   desc:"24 個工程實務 skill（效能、無障礙、測試、架構），附 Antigravity 斜線指令入口。", why:"Google Chrome 團隊工程主管整理，Firecrawl 評測推薦。"},
+  {cat:"設計與前端", name:"Vercel agent-skills", repo:"vercel-labs/agent-skills", off:true, env:"chat",
+   desc:"React／Next.js 效能最佳實務、網頁設計準則審查、React Native 與元件檢查。", why:"Vercel 官方出品，web-design-guidelines 是前端審查常用款。"},
+  {cat:"測試與除錯", name:"agent-browser", repo:"vercel-labs/agent-browser", off:true, env:"agent",
+   desc:"以 Rust CLI 讓 AI 透過 CDP 操作 Chrome，用無障礙快照定位元素。", why:"比截圖點擊快又準的瀏覽器自動化方案。"},
+  {cat:"設計與前端", name:"UI UX Pro Max", repo:"nextlevelbuilder/ui-ux-pro-max-skill", off:false, env:"agent",
+   desc:"可搜尋的設計資料庫：數十種風格、配色、字體搭配與 UX 準則，依產品類型推薦。", why:"社群熱門的設計資料型 skill，需執行內附搜尋腳本。"},
+  {cat:"設計與前端", name:"Stitch design skills", repo:"google-labs-code/stitch-skills", off:true, env:"agent",
+   desc:"15 個 skill，在 Google Stitch 設計稿與前端程式碼之間來回轉換。", why:"Google Labs 官方，Antigravity 使用者首選的設計銜接工具。"},
+  {cat:"安全", name:"Trail of Bits skills", repo:"trailofbits/skills", skill:"static-analysis", off:false, env:"agent",
+   desc:"40 個資安 skill：程式碼稽核、靜態分析、形式驗證與專門的安全檢查。", why:"知名資安公司出品，資安類評測幾乎都會列入。"},
+  {cat:"研究與資料", name:"Firecrawl", repo:"firecrawl/cli", off:true, env:"agent",
+   desc:"即時網路搜尋、爬取整站、監測網頁變化與瀏覽器互動。", why:"讓 AI 讀到最新網頁資料；需申請 API 金鑰。"},
+  {cat:"研究與資料", name:"DeepMind Science Skills", repo:"google-deepmind/science-skills", off:true, env:"agent",
+   desc:"38 個科研 skill，串接 AlphaFold、UniProt、PubMed、ClinVar、PDB 等資料庫。", why:"Google DeepMind 官方，生醫研究者的現成工具箱。"},
+  {cat:"研究與資料", name:"Hugging Face skills", repo:"huggingface/skills", off:true, env:"agent",
+   desc:"Hub CLI、資料集、選模型、訓練、評估、Spaces、Gradio 與本機模型流程。", why:"AI／機器學習工作流程的官方指引。"},
+  {cat:"整合與自動化", name:"Composio", repo:"composiohq/skills", off:false, env:"agent",
+   desc:"一個介面連接 1000+ 個 SaaS（GitHub、Slack、Notion、Gmail、Linear…）。", why:"Composio 評測排第一的串接型 skill；需註冊帳號授權各服務。"},
+  {cat:"影音多媒體", name:"Remotion skills", repo:"remotion-dev/skills", off:true, env:"agent",
+   desc:"用 React 寫程式產生影片：動畫、字幕、媒體合成與算繪輸出。", why:"Remotion 官方，讓 AI 直接做短影音與動態圖。"},
+  {cat:"雲端與平台", name:"Supabase agent-skills", repo:"supabase/agent-skills", off:true, env:"chat",
+   desc:"Supabase 產品指引，加上依優先度排列的 Postgres 效能與安全做法。", why:"資料庫官方最佳實務，純指示即可使用。"},
+  {cat:"雲端與平台", name:"Cloudflare skills", repo:"cloudflare/skills", off:true, env:"agent",
+   desc:"Workers、Agents SDK、Durable Objects、儲存與瀏覽器算繪。", why:"Cloudflare 官方維護。"},
+  {cat:"雲端與平台", name:"Microsoft skills", repo:"microsoft/skills", off:true, env:"agent",
+   desc:"Azure SDK 與 Microsoft Foundry，涵蓋 Python、.NET、TypeScript、Java、Rust。", why:"微軟官方，Azure 使用者必裝。"},
+  {cat:"雲端與平台", name:"Expo skills", repo:"expo/skills", off:true, env:"agent",
+   desc:"Expo Router、原生 UI、資料抓取、升級、EAS 建置與發布。", why:"做手機 App 的官方指引。"},
+  {cat:"雲端與平台", name:"Stripe skills", repo:"stripe", url:"https://docs.stripe.com/skills", off:true, env:"chat",
+   desc:"最新 Stripe 文件與金流串接最佳實務。", why:"金流串接最容易出錯，官方 skill 能減少過時寫法。", noCmd:true},
+  {cat:"測試與除錯", name:"Sentry for AI", repo:"getsentry/sentry-for-ai", off:true, env:"agent",
+   desc:"Sentry 埋點、正式環境錯誤除錯、SDK 升級、警示與 LLM 監控。", why:"Sentry 官方，上線後追錯很實用。"},
+  {cat:"寫作與辦公", name:"Stop Slop", repo:"hardikpandya/stop-slop", off:false, env:"chat",
+   desc:"移除 AI 文字的套路：三段排比、空泛開場、過多破折號，讓文章讀起來像人寫的。", why:"寫作類評測常排第一，純指示型，Gemini Gem 也能用。"},
+  {cat:"寫作與辦公", name:"Caveman", repo:"JuliusBrussee/caveman", off:false, env:"chat",
+   desc:"讓 AI 回答極度精簡，實測平均減少約 65% 輸出 token。", why:"省額度、省時間；輸入與推理 token 不變。"},
+  {cat:"行銷與 SEO", name:"SEO skills", repo:"Illyism/seo-skills", off:false, env:"chat",
+   desc:"30 個 SEO、內容策略、文案與行銷流程（MIT 授權）。", why:"已被大型合集收錄，行銷人員入門好選擇。"},
+  {cat:"行銷與 SEO", name:"SEO Audit／Schema Markup", repo:"sickn33/agentic-awesome-skills", skill:"seo-audit", off:false, env:"chat",
+   desc:"網站 SEO 健檢、結構化資料標記、程式化 SEO 與內容策略。", why:"Antigravity Skills 評測列入行銷類推薦。"},
+  {cat:"技能創作", name:"find-skills", repo:"vercel-labs/skills", skill:"find-skills", off:true, env:"agent",
+   desc:"你描述需求，AI 幫你搜尋 skills.sh 上適合的 skill 並安裝。", why:"裝這一個，之後就能請 AI 幫你找其他 skill。"},
+  {cat:"技能創作", name:"Antigravity 官方教學範例", repo:"rominirani/antigravity-skills", off:false, env:"chat", clone:true,
+   desc:"Google 撰寫 skill 教學（codelab）用的 4 個範例 skill。", why:"自己寫 skill 前最好的參考，結構清楚、篇幅短。"},
+  {cat:"合集", name:"Build with Google", repo:"google", url:"https://antigravity.google/docs/build-with-google", off:true, env:"agent", noCmd:true, onlyAg:true,
+   desc:"Google 第一方 7 組套件：Modern Web、Chrome DevTools、Firebase、Android、Flutter、Science、SDK。", why:"Antigravity 內建，設定 → Customizations → Build with Google Plugins 下載。"},
+  {cat:"合集", name:"Antigravity Skill Vault", repo:"rmyndharis/antigravity-skills", off:false, env:"agent",
+   desc:"300+ 個轉成 Antigravity 格式的 skill，可依標籤或套組安裝。", why:"量大，適合挑選；安裝前先看內容。", custom:"npx @rmyndharis/antigravity-skills install <skill名稱>"},
+  {cat:"合集", name:"OpenAI plugins", repo:"openai/plugins", off:true, env:"chat",
+   desc:"Codex 官方外掛與 skill 範例，舊的 openai/skills 儲存庫已停用。", why:"ChatGPT／Codex 使用者的官方參考。"}
+];
+
+const CODES = {"文件處理":"DOC","技能創作":"META","設計與前端":"UI","寫作與辦公":"WRT","開發流程":"DEV","測試與除錯":"QA","安全":"SEC","研究與資料":"RES","整合與自動化":"INT","影音多媒體":"MED","雲端與平台":"CLD","行銷與 SEO":"MKT","合集":"COL"};
+const counter = {};
+SKILLS.forEach(s=>{ counter[s.cat]=(counter[s.cat]||0)+1; s.callno = CODES[s.cat]+"-"+String(counter[s.cat]).padStart(2,"0"); s.key = s.callno; });
+
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+let state = { plat: store.get("sk_plat","claude-code"), cat:"全部", q:"", favs: new Set(store.get("sk_favs",[])), onlyFav:false, onlyOk:false };
+
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plat = () => PLATS.find(p=>p.id===state.plat) || PLATS[0];
+const repoUrl = s => s.url || ("https://github.com/"+s.repo);
+
+function fits(s,p){
+  if(s.onlyAg) return p.id==="antigravity";
+  if(p.kind==="agent") return true;
+  return s.env==="chat";
+}
+
+function installBlock(s,p){
+  if(s.onlyAg){
+    return p.id==="antigravity" ? `<ol class="steps-mini"><li>設定 → Customizations</li><li>Build with Google Plugins → Customize → 下載</li></ol>`
+      : `<div class="warnline">僅限 Antigravity 內建安裝。</div>`;
+  }
+  if(s.noCmd) return `<ol class="steps-mini"><li>打開 <a href="${esc(repoUrl(s))}" target="_blank" rel="noopener">官方頁面</a>，依該平台說明安裝</li></ol>`;
+  if(p.kind==="agent"){
+    let cmd;
+    if(s.custom) cmd = s.custom;
+    else if(s.clone) cmd = `git clone https://github.com/${s.repo}.git\nmkdir -p .agents/skills\ncp -R antigravity-skills/skills_tutorial/<skill名稱> .agents/skills/`;
+    else if(p.id==="antigravity" && s.agy) cmd = `agy plugin install ${s.agy}`;
+    else cmd = `npx skills add ${s.repo}${s.multi? " --skill "+s.multi : s.skill? " --skill "+s.skill : ""} -a ${p.flag}`;
+    return `<div class="cmd"><pre>${esc(cmd)}</pre><button class="copy" type="button">複製</button></div>`;
+  }
+  const warn = fits(s,p) ? "" : `<div class="warnline">這個 skill 需要本機終端機或網路工具，在${esc(p.label)}上多半無法正常運作。</div>`;
+  if(p.kind==="chat"){
+    return warn + `<ol class="steps-mini"><li>到 <a href="${esc(repoUrl(s))}" target="_blank" rel="noopener">${esc(s.repo)}</a> 下載要用的 skill 資料夾${s.skill? "（<code class='mono'>"+esc(s.skill)+"</code>）":""}</li><li>把資料夾壓成 ZIP</li><li>${p.id==="chatgpt"?"Plugins → Skills → 新增 → 從電腦上傳":"設定 → 功能 → Skills → 上傳"}</li></ol>`;
+  }
+  return warn + `<ol class="steps-mini"><li>打開 <a href="${esc(repoUrl(s))}" target="_blank" rel="noopener">${esc(s.repo)}</a> 裡的 SKILL.md</li><li>複製正文（--- 之後的內容）</li><li>新增 Gem，貼到「指示」</li></ol>`;
+}
+
+function renderPills(){
+  document.getElementById("platPills").innerHTML = PLATS.map(p=>`<button type="button" class="pill" data-plat="${p.id}" aria-pressed="${p.id===state.plat}">${esc(p.label)}</button>`).join("");
+  document.getElementById("platNote").innerHTML = plat().note;
+}
+function renderCats(){
+  const cats = ["全部", ...Object.keys(CODES)];
+  document.getElementById("cats").innerHTML = cats.map(c=>{
+    const n = c==="全部"?SKILLS.length:SKILLS.filter(s=>s.cat===c).length;
+    return `<button type="button" class="cat" data-cat="${esc(c)}" aria-pressed="${c===state.cat}">${esc(c)} <span class="mono" style="font-size:11px">${n}</span></button>`;
+  }).join("");
+}
+function renderGrid(){
+  const p = plat(), q = state.q.trim().toLowerCase();
+  const list = SKILLS.filter(s=>{
+    if(state.cat!=="全部" && s.cat!==state.cat) return false;
+    if(state.onlyFav && !state.favs.has(s.key)) return false;
+    if(state.onlyOk && !fits(s,p)) return false;
+    if(q && !(s.name+s.repo+s.desc+s.why+s.cat).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const g = document.getElementById("grid");
+  if(!list.length){ g.innerHTML = `<div class="empty">沒有符合的 skill。試試清除搜尋字或切換分類。</div>`; return; }
+  g.innerHTML = list.map(s=>{
+    const ok = fits(s,p);
+    return `<article class="card${ok?"":" dim"}">
+      <div class="card-top">
+        <div style="min-width:0"><span class="callno">${s.callno}</span>
+          <h3><a href="${esc(repoUrl(s))}" target="_blank" rel="noopener">${esc(s.name)}</a></h3>
+          <div class="repo">${esc(s.url? s.url.replace(/^https?:\/\//,"") : s.repo)}</div></div>
+        <button type="button" class="fav" data-fav="${s.key}" aria-pressed="${state.favs.has(s.key)}" aria-label="收藏 ${esc(s.name)}">${state.favs.has(s.key)?"★":"☆"}</button>
+      </div>
+      <p class="desc">${esc(s.desc)}</p>
+      <p class="why">${esc(s.why)}</p>
+      <div class="tags"><span class="tag">${esc(s.cat)}</span>${s.off?'<span class="tag off">官方</span>':'<span class="tag">社群</span>'}${s.env==="chat"?'<span class="tag chat">對話平台可用</span>':'<span class="tag agent">需終端機</span>'}</div>
+      ${installBlock(s,p)}
+    </article>`;
+  }).join("");
+}
+function renderStats(){
+  document.getElementById("statCount").textContent = SKILLS.length;
+  document.getElementById("statCats").textContent = Object.keys(CODES).length;
+  document.getElementById("statOff").textContent = SKILLS.filter(s=>s.off).length;
+  document.getElementById("statFav").textContent = state.favs.size;
+}
+function renderAll(){ renderPills(); renderCats(); renderGrid(); renderStats(); }
+
+document.addEventListener("click", e=>{
+  const pb = e.target.closest("[data-plat]");
+  if(pb){ state.plat = pb.dataset.plat; store.set("sk_plat",state.plat); renderPills(); renderGrid(); return; }
+  const cb = e.target.closest("[data-cat]");
+  if(cb){ state.cat = cb.dataset.cat; renderCats(); renderGrid(); return; }
+  const fb = e.target.closest("[data-fav]");
+  if(fb){ const k=fb.dataset.fav; state.favs.has(k)?state.favs.delete(k):state.favs.add(k); store.set("sk_favs",[...state.favs]); renderGrid(); renderStats(); return; }
+  const cp = e.target.closest(".copy");
+  if(cp){
+    const pre = cp.dataset.target ? document.getElementById(cp.dataset.target) : cp.parentElement.querySelector("pre");
+    const text = pre.textContent;
+    const done = ()=>{ cp.textContent="已複製"; setTimeout(()=>cp.textContent="複製",1400); };
+    const fallback = ()=>{ const r=document.createRange(); r.selectNodeContents(pre); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent="已選取，請按複製"; setTimeout(()=>cp.textContent="複製",2200); };
+    try{ navigator.clipboard.writeText(text).then(done, fallback); }catch(err){ fallback(); }
+  }
+});
+document.getElementById("q").addEventListener("input", e=>{ state.q=e.target.value; renderGrid(); });
+document.getElementById("onlyFav").addEventListener("change", e=>{ state.onlyFav=e.target.checked; renderGrid(); });
+document.getElementById("onlyOk").addEventListener("change", e=>{ state.onlyOk=e.target.checked; renderGrid(); });
+
+// SKILL.md 產生器
+const gIds = ["gName","gWhat","gWhen","gSteps","gOut"];
+function gen(){
+  const v = Object.fromEntries(gIds.map(id=>[id, document.getElementById(id).value.trim()]));
+  const desc = [v.gWhat, v.gWhen].filter(Boolean).join("。").replace(/。。/g,"。");
+  const steps = v.gSteps.split("\n").map(l=>l.trim()).filter(Boolean).map((l,i)=>`${i+1}. ${l}`).join("\n");
+  const title = v.gName.split("-").map(w=>w? w[0].toUpperCase()+w.slice(1):"").join(" ");
+  document.getElementById("genOut").textContent =
+`---
+name: ${v.gName}
+description: ${desc}
+---
+
+# ${title}
+
+## 何時使用
+${v.gWhen || "（請補上觸發情境）"}
+
+## 步驟
+${steps || "1. （請補上步驟）"}
+
+## 輸出格式
+${v.gOut || "（請補上範例）"}
+`;
+  const checks = [
+    [/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v.gName) && v.gName.length<=64, "名稱只用小寫英文、數字、連字號，64 字元內"],
+    [desc.length>0 && desc.length<=1024, `描述長度 ${desc.length} / 1024 字元`],
+    [v.gWhen.length>=8, "有寫「什麼時候用」，AI 才知道何時啟用"],
+    [v.gSteps.split("\n").filter(l=>l.trim()).length>=2, "至少兩個具體步驟"],
+    [v.gOut.length>0, "有輸出範例"]
+  ];
+  document.getElementById("lint").innerHTML = checks.map(([ok,t])=>`<li class="${ok?"pass":"fail"}">${esc(t)}</li>`).join("");
+}
+gIds.forEach(id=>document.getElementById(id).addEventListener("input", gen));
+document.getElementById("genForm").addEventListener("submit", e=>e.preventDefault());
+
+renderAll(); gen();
+</script>
+
+</body>
+</html>
