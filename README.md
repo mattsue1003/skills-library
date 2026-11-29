@@ -6,7 +6,7 @@
 
 ## 內容
 
-- **館藏清單**：35 項官方或高評價社群 skills，分 13 類。選擇平台後，每張卡片自動顯示對應的安裝方式。
+- **館藏清單**：45 項官方或高評價社群 skills，分 14 類，附 GitHub 星數並可依星數排序。選擇平台後，每張卡片自動顯示對應的安裝方式。
 - **各平台安裝對照表**：Claude Code、Claude 網頁版、ChatGPT、Codex、Antigravity、Gemini CLI、Gemini App。
 - **自建 skills 資料庫教學**：SKILL.md 寫法、description 設計、測試、資料夾結構、`catalog.json`、一份資料夾同步到所有平台。
 - **SKILL.md 產生器**：填欄位即時產生可用的 SKILL.md，並檢查常見錯誤。

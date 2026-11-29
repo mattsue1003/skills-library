@@ -83,6 +83,11 @@ h2{font-size:clamp(22px,3vw,30px);font-weight:800}
 .card h3 a{color:var(--ink);text-decoration:none}
 .card h3 a:hover{color:var(--accent);text-decoration:underline}
 .repo{font-family:var(--f-mono);font-size:12px;color:var(--muted);word-break:break-all}
+.gh{font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.gh b{color:var(--ink)}
+.sel{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.notice{margin:0 0 18px;font-size:13.5px;background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:12px 14px;max-width:none}
+.notice b{color:var(--warn)}
 .desc{margin:0;font-size:14px}
 .why{margin:0;font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -198,10 +203,11 @@ section[id],article[id]{scroll-margin-top:64px}
     <div class="sec-head">
       <div>
         <h2>館藏清單</h2>
-        <p>收錄條件：官方出品，或在多份 2026 年評測與熱門目錄中反覆被推薦。卡片上的灰字是推薦理由。☆ 可收藏，只存在你自己的瀏覽器。</p>
+        <p>收錄條件：官方出品，或在多份 2026 年評測、安裝排行與 GitHub 星數中反覆名列前茅。卡片上的灰字是推薦理由。☆ 可收藏，只存在你自己的瀏覽器。</p>
       </div>
     </div>
 
+    <p class="notice"><b>安裝數不等於品質。</b>2026 年 11 月的統計發現，skills.sh 上有 6 個名叫 superpowers 的仿冒儲存庫，GitHub 星數只有 0 到 35，安裝數卻比原版 obra/superpowers 還高；另有星數不到 50 的儲存庫衝上排行前 5。本清單已排除這類項目。挑選時請對照 GitHub 星數、作者身分與授權，卡片上的星數為 2026-11-29 的快照。</p>
     <div class="picker">
       <div class="picker-label">你用哪個平台？</div>
       <div class="pills" id="platPills"></div>
@@ -210,6 +216,7 @@ section[id],article[id]{scroll-margin-top:64px}
 
     <div class="filters">
       <input class="search" id="q" type="search" placeholder="搜尋名稱、用途，例如：簡報、除錯、SEO" aria-label="搜尋 skills">
+      <label class="chk" for="sort">排序 <select id="sort" class="sel"><option value="cat">依分類</option><option value="stars">依 GitHub 星數</option></select></label>
       <label class="chk"><input type="checkbox" id="onlyFav"> 只看收藏</label>
       <label class="chk"><input type="checkbox" id="onlyOk"> 隱藏此平台不適用的</label>
     </div>
@@ -223,6 +230,8 @@ section[id],article[id]{scroll-margin-top:64px}
       <a class="dir" href="https://top-agent-skills.com" target="_blank" rel="noopener"><b>Top Agent Skills</b><span>依實用度排名，20 個分類，每週更新</span></a>
       <a class="dir" href="https://www.antigravityskills.org/awesome-antigravity-skills" target="_blank" rel="noopener"><b>Antigravity Skills</b><span>Antigravity 專用評測，標示哪些不連網、可安心先試</span></a>
       <a class="dir" href="https://geminiskill.org" target="_blank" rel="noopener"><b>GeminiSkill</b><span>Gemini CLI 與 Antigravity 相容清單</span></a>
+      <a class="dir" href="https://github.com/LinklyAI/best-skills" target="_blank" rel="noopener"><b>Best Agent Skills 排行</b><span>每日更新的 Top 100，綜合安裝數與成長率</span></a>
+      <a class="dir" href="https://skills-hub.ai/reports/state-of-agent-skills-2026" target="_blank" rel="noopener"><b>State of Agent Skills 報告</b><span>2026 年 11 月安裝統計與熱門前 20 名</span></a>
       <a class="dir" href="https://github.com/sickn33/agentic-awesome-skills" target="_blank" rel="noopener"><b>Agentic Awesome Skills</b><span>3000+ 項社群合集，量大，挑選前先讀內容</span></a>
       <a class="dir" href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt" target="_blank" rel="noopener"><b>ChatGPT Skills 說明</b><span>OpenAI 官方：上傳、分享、審查機制</span></a>
     </div>
@@ -497,7 +506,7 @@ const SKILLS = [
    desc:"38 個科研 skill，串接 AlphaFold、UniProt、PubMed、ClinVar、PDB 等資料庫。", why:"Google DeepMind 官方，生醫研究者的現成工具箱。"},
   {cat:"研究與資料", name:"Hugging Face skills", repo:"huggingface/skills", off:true, env:"agent",
    desc:"Hub CLI、資料集、選模型、訓練、評估、Spaces、Gradio 與本機模型流程。", why:"AI／機器學習工作流程的官方指引。"},
-  {cat:"整合與自動化", name:"Composio", repo:"composiohq/skills", off:false, env:"agent",
+  {cat:"整合與自動化", name:"Composio", repo:"composio-community/skills", off:false, env:"agent",
    desc:"一個介面連接 1000+ 個 SaaS（GitHub、Slack、Notion、Gmail、Linear…）。", why:"Composio 評測排第一的串接型 skill；需註冊帳號授權各服務。"},
   {cat:"影音多媒體", name:"Remotion skills", repo:"remotion-dev/skills", off:true, env:"agent",
    desc:"用 React 寫程式產生影片：動畫、字幕、媒體合成與算繪輸出。", why:"Remotion 官方，讓 AI 直接做短影音與動態圖。"},
@@ -530,10 +539,32 @@ const SKILLS = [
   {cat:"合集", name:"Antigravity Skill Vault", repo:"rmyndharis/antigravity-skills", off:false, env:"agent",
    desc:"300+ 個轉成 Antigravity 格式的 skill，可依標籤或套組安裝。", why:"量大，適合挑選；安裝前先看內容。", custom:"npx @rmyndharis/antigravity-skills install <skill名稱>"},
   {cat:"合集", name:"OpenAI plugins", repo:"openai/plugins", off:true, env:"chat",
-   desc:"Codex 官方外掛與 skill 範例，舊的 openai/skills 儲存庫已停用。", why:"ChatGPT／Codex 使用者的官方參考。"}
+   desc:"Codex 官方外掛與 skill 範例，舊的 openai/skills 儲存庫已停用。", why:"ChatGPT／Codex 使用者的官方參考。"},
+  {cat:"商務與職場", name:"Knowledge Work Plugins", repo:"anthropics/knowledge-work-plugins", off:true, env:"chat",
+   desc:"給一般上班族的官方 skills：行銷企劃、競品簡報、品牌審查、業務、財務、法務、產品、客服等職務。", why:"Composio 的 ChatGPT skills 評測推薦，可逐一上傳單個 SKILL.md 到 ChatGPT。非工程師最該先看的一包。"},
+  {cat:"商務與職場", name:"Data Analytics：KPI 報表與市場規模", repo:"openai/plugins", off:true, env:"chat",
+   desc:"產出 KPI 計分卡、週報／季報（WBR／QBR）、TAM／SAM／SOM 市場規模估算。", why:"OpenAI 官方外掛裡的資料分析 skill，評測列為 ChatGPT 十大實用 skill 之一。"},
+  {cat:"寫作與辦公", name:"Humanizer", repo:"blader/humanizer", off:false, env:"chat",
+   desc:"找出並改寫 AI 文字的痕跡，讓草稿讀起來像真人寫的。", why:"GitHub 星數最高的去 AI 味 skill，skills-hub 年度安裝前 20 名，可直接上傳到 ChatGPT。"},
+  {cat:"設計與前端", name:"theme-factory", repo:"anthropics/skills", skill:"theme-factory", off:true, env:"chat",
+   desc:"為簡報、文件、網頁套用一致的視覺主題（配色＋字體），內建多套主題也能自訂。", why:"主題是純文字設定，任何平台都能用；評測推薦搭配 brand-guidelines。"},
+  {cat:"開發流程", name:"Matt Pocock skills（grill-me 等）", repo:"mattpocock/skills", skill:"grill-me", off:false, env:"chat",
+   desc:"grill-me 會反過來連續追問你，把模糊的需求問清楚再動手；同組還有 prototype、triage、diagnosing-bugs、teach。", why:"skills.sh 總安裝量 760 萬，grill-me 單項 160 萬；grill-me 是純對話型，非工程師做企劃也好用。"},
+  {cat:"影音多媒體", name:"HyperFrames", repo:"heygen-com/hyperframes", skill:"hyperframes", off:true, env:"agent",
+   desc:"HeyGen 開源的 AI 影片工具：用 HTML 寫畫面、輸出 MP4，也能剪輯自己的素材或重製影片。", why:"skills.sh 前 10 名有 4 個來自這個儲存庫，Apache-2.0 授權。"},
+  {cat:"設計與前端", name:"GSAP skills", repo:"greensock/gsap-skills", off:true, env:"chat",
+   desc:"教 AI 正確使用 GSAP 動畫庫：最佳實務、常見動畫寫法、外掛用法。", why:"GSAP 官方出品，skills-hub 年度安裝前 20 名，做網頁動畫必備。"},
+  {cat:"研究與資料", name:"Scientific Agent Skills", repo:"K-Dense-AI/scientific-agent-skills", off:false, env:"agent",
+   desc:"177 個科學研究 skill 與 100+ 資料庫：生物、化學、醫學、藥物開發；含熱門的 markitdown 文件轉換。", why:"科研類最大合集，官方宣稱 25 萬名科學家使用。"},
+  {cat:"合集", name:"Claude Skills（alirezarezvani）", repo:"alirezarezvani/claude-skills", off:false, env:"agent",
+   desc:"410+ 個 skill：資深前後端、UI 設計系統、社群經營、產品、法遵、財務、C-level 顧問等。", why:"skills-hub 90 天安裝榜第 2、3、5 名（senior-frontend、ui-design-system、senior-backend）都出自這裡。"},
+  {cat:"技能創作", name:"self-improving-agent", repo:"ClawHub", url:"https://clawhub.ai/pskoett/skills/self-improving-agent", off:false, env:"agent", noCmd:true,
+   desc:"讓 AI 把每次被糾正的地方記下來，逐步改進自己的工作方式。", why:"ClawHub 與騰訊 SkillHub 合計下載超過 200 萬；使用前請先讀懂它會寫入哪些檔案。"}
 ];
+const STARS = {"anthropics/skills":201994,"obra/superpowers":329227,"addyosmani/agent-skills":121041,"vercel-labs/agent-skills":35101,"vercel-labs/agent-browser":54513,"nextlevelbuilder/ui-ux-pro-max-skill":155601,"google-labs-code/stitch-skills":13945,"trailofbits/skills":8484,"firecrawl/cli":703,"google-deepmind/science-skills":3553,"huggingface/skills":11416,"composio-community/skills":194,"remotion-dev/skills":8289,"supabase/agent-skills":3157,"cloudflare/skills":3509,"microsoft/skills":3259,"expo/skills":4256,"getsentry/sentry-for-ai":283,"hardikpandya/stop-slop":19290,"JuliusBrussee/caveman":123558,"Illyism/seo-skills":2216,"sickn33/agentic-awesome-skills":50514,"vercel-labs/skills":41302,"rominirani/antigravity-skills":626,"rmyndharis/antigravity-skills":2135,"openai/plugins":8432,"anthropics/knowledge-work-plugins":37281,"blader/humanizer":74697,"mattpocock/skills":334889,"heygen-com/hyperframes":92168,"greensock/gsap-skills":19245,"K-Dense-AI/scientific-agent-skills":58845,"alirezarezvani/claude-skills":30620};
+const fmtStars = n => n>=1000 ? (n/1000).toFixed(n>=100000?0:1).replace(/\.0$/,"")+"k" : String(n);
 
-const CODES = {"文件處理":"DOC","技能創作":"META","設計與前端":"UI","寫作與辦公":"WRT","開發流程":"DEV","測試與除錯":"QA","安全":"SEC","研究與資料":"RES","整合與自動化":"INT","影音多媒體":"MED","雲端與平台":"CLD","行銷與 SEO":"MKT","合集":"COL"};
+const CODES = {"文件處理":"DOC","技能創作":"META","設計與前端":"UI","寫作與辦公":"WRT","商務與職場":"BIZ","開發流程":"DEV","測試與除錯":"QA","安全":"SEC","研究與資料":"RES","整合與自動化":"INT","影音多媒體":"MED","雲端與平台":"CLD","行銷與 SEO":"MKT","合集":"COL"};
 const counter = {};
 SKILLS.forEach(s=>{ counter[s.cat]=(counter[s.cat]||0)+1; s.callno = CODES[s.cat]+"-"+String(counter[s.cat]).padStart(2,"0"); s.key = s.callno; });
 
@@ -541,7 +572,7 @@ const store = {
   get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 };
-let state = { plat: store.get("sk_plat","claude-code"), cat:"全部", q:"", favs: new Set(store.get("sk_favs",[])), onlyFav:false, onlyOk:false };
+let state = { plat: store.get("sk_plat","claude-code"), cat:"全部", q:"", favs: new Set(store.get("sk_favs",[])), onlyFav:false, onlyOk:false, sort:"cat" };
 
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const plat = () => PLATS.find(p=>p.id===state.plat) || PLATS[0];
@@ -594,6 +625,7 @@ function renderGrid(){
     if(q && !(s.name+s.repo+s.desc+s.why+s.cat).toLowerCase().includes(q)) return false;
     return true;
   });
+  if(state.sort==="stars") list.sort((a,b)=>(STARS[b.repo]||0)-(STARS[a.repo]||0));
   const g = document.getElementById("grid");
   if(!list.length){ g.innerHTML = `<div class="empty">沒有符合的 skill。試試清除搜尋字或切換分類。</div>`; return; }
   g.innerHTML = list.map(s=>{
@@ -602,7 +634,7 @@ function renderGrid(){
       <div class="card-top">
         <div style="min-width:0"><span class="callno">${s.callno}</span>
           <h3><a href="${esc(repoUrl(s))}" target="_blank" rel="noopener">${esc(s.name)}</a></h3>
-          <div class="repo">${esc(s.url? s.url.replace(/^https?:\/\//,"") : s.repo)}</div></div>
+          <div class="repo">${esc(s.url? s.url.replace(/^https?:\/\//,"") : s.repo)}</div>${STARS[s.repo]?`<div class="gh">GitHub 星數 <b>${fmtStars(STARS[s.repo])}</b></div>`:""}</div>
         <button type="button" class="fav" data-fav="${s.key}" aria-pressed="${state.favs.has(s.key)}" aria-label="收藏 ${esc(s.name)}">${state.favs.has(s.key)?"★":"☆"}</button>
       </div>
       <p class="desc">${esc(s.desc)}</p>
@@ -637,6 +669,7 @@ document.addEventListener("click", e=>{
   }
 });
 document.getElementById("q").addEventListener("input", e=>{ state.q=e.target.value; renderGrid(); });
+document.getElementById("sort").addEventListener("change", e=>{ state.sort=e.target.value; renderGrid(); });
 document.getElementById("onlyFav").addEventListener("change", e=>{ state.onlyFav=e.target.checked; renderGrid(); });
 document.getElementById("onlyOk").addEventListener("change", e=>{ state.onlyOk=e.target.checked; renderGrid(); });
 
